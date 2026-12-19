@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#211a32">
+<title>Movie 1: Philosopher's Stone — Harry Potter Workbook</title>
+<style>
+:root {
+  --bg:#171321; --card:#241e32; --text:#f5f0ff;
+  --muted:#b9afc9; --accent:#d7b56d; --border:#403650;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;padding:16px;background:var(--bg);color:var(--text);
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;
+}
+h1{font-size:22px;margin:0}
+h2{font-size:19px;margin:0 0 10px}
+h3{font-size:16px;margin:0 0 8px}
+p{margin:7px 0}
+.muted{color:var(--muted);font-size:13px}
+.quote-ua{color:var(--muted);font-size:13px;font-style:italic;margin-top:2px;margin-bottom:8px}
+.card{background:var(--card);border:1px solid var(--border);
+  border-radius:14px;padding:15px;margin:12px 0}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0}
+.subnav{display:grid;grid-template-columns:repeat(4, 1fr);gap:8px;margin:12px 0 16px}
+button{background:var(--card);color:var(--text);border:1px solid var(--border);
+  border-radius:10px;padding:12px;font-size:14px;cursor:pointer}
+button.active,button.primary{background:var(--accent);color:#211a29;font-weight:600}
+button.subtab{padding:10px 6px;font-size:12px;background:var(--bg)}
+button.subtab.active{background:var(--accent);color:#211a29;font-weight:600;border-color:var(--accent)}
+section{display:none}section.active{display:block}
+.vocab-level{display:none}.vocab-level.active{display:block}
+input,textarea{width:100%;padding:11px;margin:6px 0 12px;
+  background:var(--bg);color:var(--text);border:1px solid var(--border);
+  border-radius:9px;font:inherit}
+textarea{min-height:75px}
+label{font-size:13px;color:var(--muted)}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.tag{font-size:11px;color:var(--accent);font-family:monospace}
+.phrase{padding:13px 0;border-bottom:1px solid var(--border)}
+.phrase:last-child{border:0}
+.progress{height:7px;background:var(--border);border-radius:9px;overflow:hidden}
+#bar{height:100%;width:0;background:var(--accent)}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚡ Movie 1: Harry Potter and the Philosopher's Stone</h1>
+  <p><a href="./index.html" style="color:var(--accent);text-decoration:none;font-size:14px;">← All 8 Movies</a></p>
+  <p class="muted">Movie 1 · Beginner, Intermediate & Advanced · English audio + English subtitles</p>
+</header>
+
+<div class="card">
+  <div class="row"><b>Your progress</b><span id="progressText" class="muted">0%</span></div>
+  <div class="progress"><div id="bar"></div></div>
+  <p class="muted" id="progressCount">0 of 2 sections completed</p>
+</div>
+
+<nav>
+  <button class="active" onclick="tab('during',this)">1. Watching</button>
+  <button onclick="tab('vocab',this)">2. Vocabulary</button>
+</nav>
+
+<section id="during" class="active">
+  <div class="card">
+    <h2>While watching</h2>
+    <p class="muted">Save expressions you find interesting. You don't need to understand every word.</p>
+    <label>Expression</label>
+    <input id="newWord" placeholder="e.g. to have your wits about you">
+    <label>Timestamp</label>
+    <input id="newTime" placeholder="e.g. 01:50:10">
+    <label>Your guess about the meaning</label>
+    <input id="newGuess" placeholder="What do you think it means?">
+    <button class="primary" onclick="addWord()">＋ Save expression</button>
+  </div>
+
+  <div class="card">
+    <h3>Character observations</h3>
+    <label>Harry</label><textarea id="harry"></textarea>
+    <label>Ron</label><textarea id="ron"></textarea>
+    <label>Hermione</label><textarea id="hermione"></textarea>
+  </div>
+
+  <div class="card">
+    <h3>Listening notes</h3>
+    <label>A scene that was difficult to understand</label>
+    <textarea id="difficult"></textarea>
+    <label>An interesting expression or line</label>
+    <textarea id="interesting"></textarea>
+  </div>
+  <button class="primary" onclick="done('during')">Complete section ✓</button>
+</section>
+
+<section id="vocab">
+  <div class="card">
+    <h2>Vocabulary from the movie</h2>
+    <p class="muted">Original dialogue with Ukrainian translation, timestamp, meaning, Ukrainian translation of the phrase, and example.</p>
+    <div class="subnav">
+      <button class="subtab active" onclick="levelTab('all',this)">ALL</button>
+      <button class="subtab" onclick="levelTab('beginner',this)">Beginner (A1–A2)</button>
+      <button class="subtab" onclick="levelTab('intermediate',this)">Intermediate (B1–B2)</button>
+      <button class="subtab" onclick="levelTab('advanced',this)">Advanced (C1–C2)</button>
+    </div>
+
+    <div id="all" class="vocab-level active">
+      <div id="allList"></div>
+    </div>
+
+    <div id="beginner" class="vocab-level">
+      <div id="beginnerList"></div>
+    </div>
+
+    <div id="intermediate" class="vocab-level">
+      <div id="intermediateList"></div>
+    </div>
+
+    <div id="advanced" class="vocab-level">
+      <div id="advancedList"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Your saved expressions</h2>
+    <p class="muted">Expressions you collected while watching or added from the lists.</p>
+    <div id="savedWords"></div>
+  </div>
+
+  <div class="card">
+    <h2>Revision challenge</h2>
+    <p>Choose five expressions and write your own sentences.</p>
+    <textarea id="revision"></textarea>
+  </div>
+
+  <button class="primary" onclick="done('vocab')">Complete section ✓</button>
+</section>
+
+<div class="card">
+  <h3>Backup your work</h3>
+  <p class="muted">Download your vocabulary and answers as a JSON file.</p>
+  <button onclick="exportNotes()">Export my notes</button>
+</div>
+
+<script>
+const beginnerPhrases = [
+ {
+  e:"I'm afraid so",
+  t:"00:01:46",
+  quote:"I'm afraid so, professor. The good and the bad.",
+  quoteUa:"Боюся, що так, професорко. І хороше, і погане.",
+  meaning:"A polite way to say 'unfortunately, yes'.",
+  ua:"боюся, що так (на жаль, так)",
+  example:"Is the store closed? — I'm afraid so."
+ },
+ {
+  e:"there you go",
+  t:"00:02:40",
+  quote:"There you go.",
+  quoteUa:"Ось так. / Тримай.",
+  meaning:"Used when giving something to someone or comforting them.",
+  ua:"ось так; тримай; ось і все",
+  example:"There you go, a hot cup of tea for you."
+ },
+ {
+  e:"after all",
+  t:"00:03:31",
+  quote:"There, there, Hagrid. It's not really goodbye, after all.",
+  quoteUa:"Ну годі, Геґріде. Це ж, зрештою, не зовсім прощання.",
+  meaning:"In the end; considering everything.",
+  ua:"зрештою; все-таки",
+  example:"We decided to stay home after all."
+ },
+ {
+  e:"fall asleep",
+  t:"00:02:32",
+  quote:"Little tyke fell asleep as we were flying over Bristol.",
+  quoteUa:"Маленький пустун заснув, коли ми летіли над Брістолем.",
+  meaning:"To begin to sleep.",
+  ua:"заснути",
+  example:"I usually fall asleep quickly after work."
+ },
+ {
+  e:"hurry up",
+  t:"00:05:05",
+  quote:"Hurry up! Bring my coffee, boy.",
+  quoteUa:"Поквапся! Принеси мені каву, хлопче.",
+  meaning:"To do something more quickly.",
+  ua:"поквапся; швидше",
+  example:"Hurry up, or we'll miss the bus!"
+ },
+ {
+  e:"anytime",
+  t:"00:07:32",
+  quote:"Thanks. — Anytime.",
+  quoteUa:"Дякую. — Завжди будь ласка.",
+  meaning:"A friendly reply to 'thank you', meaning 'you're welcome'.",
+  ua:"завжди будь ласка; нема за що",
+  example:"Thanks for helping me! — Anytime!"
+ },
+ {
+  e:"no such thing",
+  t:"00:08:29",
+  quote:"There's no such thing as magic.",
+  quoteUa:"Немає такої речі, як магія.",
+  meaning:"Something does not exist at all.",
+  ua:"такого не існує; немає такої речі",
+  example:"There's no such thing as a free lunch."
+ },
+ {
+  e:"make a wish",
+  t:"00:14:13",
+  quote:"Make a wish, Harry.",
+  quoteUa:"Загадай бажання, Гаррі.",
+  meaning:"To silently hope for something special to happen.",
+  ua:"загадати бажання",
+  example:"Close your eyes, make a wish, and blow out the candles."
+ },
+ {
+  e:"make a mistake",
+  t:"00:16:38",
+  quote:"No, you've made a mistake. I mean... I can't be a wizard.",
+  quoteUa:"Ні, ви помилилися. Я маю на увазі... я не можу бути чарівником.",
+  meaning:"To do something wrong by accident.",
+  ua:"зробити помилку; помилитися",
+  example:"Don't worry, everyone makes a mistake sometimes."
+ },
+ {
+  e:"not at all",
+  t:"00:36:26",
+  quote:"Excuse me. Do you mind? Everywhere else is full. — Not at all.",
+  quoteUa:"Вибачте. Ви не проти? Усюди зайнято. — Зовсім ні.",
+  meaning:"A polite way to say 'no problem' or 'you're welcome'.",
+  ua:"зовсім ні; не заважаєте",
+  example:"Do you mind if I open the window? — Not at all."
+ },
+ {
+  e:"by the way",
+  t:"00:36:31",
+  quote:"I'm Ron, by the way. Ron Weasley.",
+  quoteUa:"До речі, я Рон. Рон Візлі.",
+  meaning:"Used to introduce a new or extra piece of information.",
+  ua:"до речі",
+  example:"By the way, did you call your sister today?"
+ },
+ {
+  e:"all set",
+  t:"00:36:54",
+  quote:"Anything off the trolley, dears? — No, thanks. I'm all set.",
+  quoteUa:"Щось із візка, любі? — Ні, дякую. Мені всього вистачає.",
+  meaning:"Ready; having everything you need.",
+  ua:"усе готово; мені нічого не потрібно",
+  example:"Are you ready to go? — Yes, I'm all set."
+ },
+ {
+  e:"watch it",
+  t:"00:37:50",
+  quote:"Watch it!",
+  quoteUa:"Обережно! / Пильнуй!",
+  meaning:"A warning to be careful.",
+  ua:"обережно; дивись під ноги / куди йдеш",
+  example:"Watch it! The floor is wet."
+ },
+ {
+  e:"hang around",
+  t:"00:38:09",
+  quote:"You can't expect him to hang around all day, can you?",
+  quoteUa:"Ти ж не очікуєш, що він цілий день тут стирчатиме, правда?",
+  meaning:"To stay in a place doing nothing or waiting.",
+  ua:"вештатися; стирчати; чекати на місці",
+  example:"We had to hang around the station for an hour."
+ },
+ {
+  e:"it's my fault",
+  t:"01:15:53",
+  quote:"It's my fault, Professor McGonagall.",
+  quoteUa:"Це моя провина, професорко Макґонеґел.",
+  meaning:"I am responsible for what went wrong.",
+  ua:"це моя провина",
+  example:"Sorry we're late, it's my fault."
+ },
+ {
+  e:"speak for yourself",
+  t:"01:56:40",
+  quote:"Speak for yourself. All right there, Harry?",
+  quoteUa:"Кажи за себе. Ти там як, Гаррі?",
+  meaning:"I don't agree with you; that's only your opinion.",
+  ua:"кажи за себе",
+  example:"That test was easy! — Speak for yourself, I found it hard."
+ },
+ {
+  e:"never better",
+  t:"02:24:17",
+  quote:"All right, Hermione? — Never better.",
+  quoteUa:"Усе добре, Герміоно? — Краще й бути не може.",
+  meaning:"Feeling extremely good or well.",
+  ua:"краще й бути не може; чудово",
+  example:"How are you feeling today? — Never better!"
+ }
+];
+
+const intermediatePhrases = [
+ {
+  e:"be far better off",
+  t:"00:03:09",
+  quote:"He's far better off growing up away from all of that.",
+  quoteUa:"Йому буде набагато краще рости подалі від усього цього.",
+  meaning:"To be in a much better situation.",
+  ua:"бути в набагато кращому становищі",
+  example:"You'd be better off taking the earlier train."
+ },
+ {
+  e:"look forward to",
+  t:"00:05:37",
+  quote:"It should be a lovely day at the zoo. I'm looking forward to it.",
+  quoteUa:"Має бути чудовий день у зоопарку. Я з нетерпінням на це чекаю.",
+  meaning:"To feel excited about something that will happen.",
+  ua:"з нетерпінням чекати на щось",
+  example:"I'm looking forward to our next holiday."
+ },
+ {
+  e:"funny business",
+  t:"00:05:48",
+  quote:"Any funny business, any at all...",
+  quoteUa:"Якісь витівки, хоч найменші...",
+  meaning:"Suspicious, dishonest or unusual behaviour.",
+  ua:"підозріла поведінка; якісь витівки",
+  example:"I don't want any funny business while I'm away."
+ },
+ {
+  e:"put a stop to",
+  t:"00:17:22",
+  quote:"We swore we'd put a stop to all this rubbish.",
+  quoteUa:"Ми поклялися, що покладемо край усій цій нісенітниці.",
+  meaning:"To make something stop happening.",
+  ua:"покласти край чомусь; зупинити",
+  example:"The teacher quickly put a stop to the shouting."
+ },
+ {
+  e:"behind schedule",
+  t:"00:19:25",
+  quote:"We're a bit behind schedule. Best be off.",
+  quoteUa:"Ми трохи відстаємо від графіка. Час вирушати.",
+  meaning:"Later than the planned time.",
+  ua:"відставати від графіка",
+  example:"The train is twenty minutes behind schedule."
+ },
+ {
+  e:"out of bounds",
+  t:"00:44:37",
+  quote:"...that the third-floor corridor is out of bounds...",
+  quoteUa:"...що коридор на третьому поверсі заборонений для відвідування...",
+  meaning:"Not allowed to be entered or used.",
+  ua:"заборонений для відвідування",
+  example:"This area is out of bounds to visitors."
+ },
+ {
+  e:"keep up",
+  t:"00:50:03",
+  quote:"Gryffindors, follow me, please. Keep up. Thank you.",
+  quoteUa:"Ґрифіндорці, за мною, будь ласка. Не відставайте. Дякую.",
+  meaning:"To move or progress at the same speed as someone.",
+  ua:"не відставати",
+  example:"I had to walk faster to keep up with them."
+ },
+ {
+  e:"keep an eye on",
+  t:"00:50:16",
+  quote:"Keep an eye on the staircases. They like to change.",
+  quoteUa:"Стежте за сходами. Вони люблять змінюватися.",
+  meaning:"To watch someone or something carefully.",
+  ua:"стежити за кимось або чимось",
+  example:"Could you keep an eye on my bag?"
+ },
+ {
+  e:"make a fool of yourself",
+  t:"01:03:54",
+  quote:"I've never played. What if I make a fool of myself?",
+  quoteUa:"Я ніколи не грав. А що, якщо я осоромлюся?",
+  meaning:"To do something embarrassing or make yourself look silly.",
+  ua:"осоромитися; виставити себе дурнем",
+  example:"Don't be afraid to speak. You won't make a fool of yourself."
+ },
+ {
+  e:"in your blood",
+  t:"01:03:58",
+  quote:"You won't make a fool of yourself. It's in your blood.",
+  quoteUa:"Ти не осоромишся. Це в тебе в крові.",
+  meaning:"A natural talent or quality shared by your family.",
+  ua:"у тебе в крові (вроджений талант)",
+  example:"Music is in her blood; both her parents are pianists."
+ },
+ {
+  e:"for good reason",
+  t:"01:05:55",
+  quote:"And for good reason.",
+  quoteUa:"І не дарма. (І з вагомої причини.)",
+  meaning:"Because there is a sensible or important reason.",
+  ua:"і не дарма; з вагомої причини",
+  example:"He was worried, and for good reason."
+ },
+ {
+  e:"be preoccupied with",
+  t:"01:06:33",
+  quote:"I wasn't looking at its feet! I was preoccupied with its heads.",
+  quoteUa:"Я не дивився йому під ноги! Я був зайнятий його головами.",
+  meaning:"To be thinking so much about something that you don't notice other things.",
+  ua:"бути поглинутим думками про щось",
+  example:"She was preoccupied with her exams."
+ },
+ {
+  e:"come up with",
+  t:"01:06:53",
+  quote:"...before you come up with another idea to get us killed.",
+  quoteUa:"...перш ніж ви вигадаєте ще якусь ідею, через яку нас уб'ють.",
+  meaning:"To think of or suggest an idea or plan.",
+  ua:"вигадати; запропонувати",
+  example:"We need to come up with a better solution."
+ },
+ {
+  e:"sort out",
+  t:"01:07:03",
+  quote:"She needs to sort out her priorities.",
+  quoteUa:"Їй треба розібратися зі своїми пріоритетами.",
+  meaning:"To deal with a problem or organize something.",
+  ua:"розібратися; владнати",
+  example:"I need to sort out a few things at work."
+ },
+ {
+  e:"no wonder",
+  t:"01:11:01",
+  quote:"No wonder she hasn't got any friends.",
+  quoteUa:"Не дивно, що в неї немає друзів.",
+  meaning:"It is not surprising that something is true.",
+  ua:"не дивно, що",
+  example:"No wonder you're tired after such a long day."
+ },
+ {
+  e:"mind you",
+  t:"01:17:18",
+  quote:"Mind you, we did save her life.",
+  quoteUa:"Утім, ми таки врятували їй життя.",
+  meaning:"Used to add something that modifies or contrasts with what you just said.",
+  ua:"утім; проте; варто зауважити",
+  example:"He's very strict. Mind you, he's always fair."
+ },
+ {
+  e:"stand up to someone",
+  t:"01:42:59",
+  quote:"You have got to start standing up to people, Neville.",
+  quoteUa:"Тобі пора почати давати відсіч людям, Невіле.",
+  meaning:"To defend yourself bravely against someone who is unfair or bullying you.",
+  ua:"давати відсіч; постояти за себе",
+  example:"She finally stood up to her boss."
+ },
+ {
+  e:"as a matter of fact",
+  t:"01:46:43",
+  quote:"Seemed quite glad to be rid of it, as a matter of fact.",
+  quoteUa:"Власне кажучи, він був досить радий його позбутися.",
+  meaning:"Used to add information or emphasize that something is true.",
+  ua:"власне кажучи; насправді",
+  example:"As a matter of fact, I've already finished it."
+ },
+ {
+  e:"get rid of",
+  t:"01:46:43",
+  quote:"Seemed quite glad to be rid of it, as a matter of fact.",
+  quoteUa:"Власне кажучи, він був досить радий його позбутися.",
+  meaning:"To remove something unwanted or no longer needed.",
+  ua:"позбутися чогось",
+  example:"I need to get rid of these old clothes."
+ },
+ {
+  e:"up to something",
+  t:"01:59:31",
+  quote:"People will think you're... up to something.",
+  quoteUa:"Люди подумають, що ви... щось замишляєте.",
+  meaning:"Secretly planning or doing something mischievous or bad.",
+  ua:"щось замишляти; коїти щось підозріле",
+  example:"The kids are very quiet—they must be up to something."
+ },
+ {
+  e:"for your own good",
+  t:"02:00:46",
+  quote:"Sorry. It's for your own good, you know.",
+  quoteUa:"Вибач. Це ж заради твого ж блага, знаєш.",
+  meaning:"To help you, even if you don't like it at first.",
+  ua:"заради твого ж блага",
+  example:"Take the medicine; it's for your own good."
+ }
+];
+
+const advancedPhrases = [
+ {
+  e:"breaking and entering",
+  t:"00:14:55",
+  quote:"I demand that you leave at once. You are breaking and entering.",
+  quoteUa:"Я вимагаю, щоб ви негайно пішли. Це незаконне проникнення зі зломом.",
+  meaning:"The crime of entering a building illegally by force.",
+  ua:"незаконне проникнення зі зломом",
+  example:"He was arrested on suspicion of breaking and entering."
+ },
+ {
+  e:"crackpot",
+  t:"00:18:45",
+  quote:"I will not pay to have a crackpot old fool teach him magic tricks.",
+  quoteUa:"Я не платитиму за те, щоб якийсь старий дивак навчав його фокусів.",
+  meaning:"An eccentric, foolish, or slightly crazy person.",
+  ua:"дивак; божевільний",
+  example:"Nobody listened to his crackpot theories."
+ },
+ {
+  e:"bits and bobs",
+  t:"00:22:59",
+  quote:"Over there, all your bits and bobs for doing wizardry.",
+  quoteUa:"А он там — усяка дрібнота для чаклунства.",
+  meaning:"Small items or odds and ends of various kinds (British English).",
+  ua:"усяка дрібнота; різні речі",
+  example:"I just need to pack a few bits and bobs before we leave."
+ },
+ {
+  e:"codswallop",
+  t:"00:32:34",
+  quote:"Codswallop, in my opinion.",
+  quoteUa:"Як на мене, це повна нісенітниця.",
+  meaning:"Nonsense or something that is completely untrue (British informal).",
+  ua:"нісенітниця; дурниця",
+  example:"That story about the ghost is absolute codswallop."
+ },
+ {
+  e:"stump someone",
+  t:"00:32:44",
+  quote:"Something about you stumped him that night.",
+  quoteUa:"Тієї ночі щось у тобі поставило його в глухий кут.",
+  meaning:"To baffle or confuse someone completely so they cannot answer or succeed.",
+  ua:"поставити когось у глухий кут; збити з пантелику",
+  example:"The final question on the exam completely stumped me."
+ },
+ {
+  e:"dismal",
+  t:"00:49:33",
+  quote:"Dismal. Once again, my request to join the Headless Hunt has been denied.",
+  quoteUa:"Жахливе. Моє прохання приєднатися до Безголового Полювання знову відхилили.",
+  meaning:"Depressing, gloomy, or very bad.",
+  ua:"похмурий; жахливий; гнітючий",
+  example:"The weather has been utterly dismal all week."
+ },
+ {
+  e:"ensnare the senses",
+  t:"00:53:52",
+  quote:"I can teach you how to bewitch the mind and ensnare the senses.",
+  quoteUa:"Я можу навчити вас, як зачаровувати розум і полонити почуття.",
+  meaning:"To trap, captivate, or completely take control of someone's perception.",
+  ua:"полонити почуття; заманити в пастку",
+  example:"The melody seemed to ensnare the senses of everyone in the room."
+ },
+ {
+  e:"rudimentary",
+  t:"01:09:21",
+  quote:"One of a wizard's most rudimentary skills is levitation...",
+  quoteUa:"Однією з найелементарніших навичок чарівника є левітація...",
+  meaning:"Involving or limited to basic principles; elementary.",
+  ua:"елементарний; базовий",
+  example:"She only has a rudimentary knowledge of French."
+ },
+ {
+  e:"enunciate",
+  t:"01:09:43",
+  quote:"The swish and flick. Good. Oh, and enunciate.",
+  quoteUa:"Помах і клацання. Добре. О, і чітко вимовляйте.",
+  meaning:"To say or pronounce words very clearly.",
+  ua:"чітко вимовляти",
+  example:"Actors must learn to enunciate properly on stage."
+ },
+ {
+  e:"be that as it may",
+  t:"01:16:15",
+  quote:"Be that as it may, it was an extremely foolish thing to do.",
+  quoteUa:"Хай там як, але це був надзвичайно безглуздий вчинок.",
+  meaning:"Even if that is true (used to acknowledge a fact before giving a different point).",
+  ua:"хай там як; хоч би як там було",
+  example:"Be that as it may, we still have to finish the project by Friday."
+ },
+ {
+  e:"live to tell the tale",
+  t:"01:16:42",
+  quote:"...and live to tell the tale.",
+  quoteUa:"...і вижити, щоб розповісти про це.",
+  meaning:"To survive a dangerous or frightening experience.",
+  ua:"вижити, щоб розповісти про пережите",
+  example:"It was a terrible storm, but we lived to tell the tale."
+ },
+ {
+  e:"sheer dumb luck",
+  t:"01:16:54",
+  quote:"Five points will be awarded to each of you for sheer dumb luck.",
+  quoteUa:"Кожному з вас присуджується по п'ять балів за чисте везіння.",
+  meaning:"Pure, completely accidental good fortune.",
+  ua:"чисте везіння; сліпа удача",
+  example:"Finding my lost keys in the snow was sheer dumb luck."
+ },
+ {
+  e:"meddle in",
+  t:"01:28:25",
+  quote:"You're meddling in things that ought not to be meddled in.",
+  quoteUa:"Ви втручаєтеся в речі, у які не слід втручатися.",
+  meaning:"To interfere in something that is not your concern.",
+  ua:"втручатися (не у свою справу)",
+  example:"Please stop meddling in my personal affairs."
+ },
+ {
+  e:"dwell on",
+  t:"01:41:07",
+  quote:"It does not do to dwell on dreams and forget to live.",
+  quoteUa:"Не варто зациклюватися на мріях і забувати жити.",
+  meaning:"To keep thinking or talking about something, especially something upsetting.",
+  ua:"зациклюватися на чомусь",
+  example:"Try not to dwell on your mistakes."
+ },
+ {
+  e:"insinuation",
+  t:"01:43:13",
+  quote:"I don't appreciate the insinuation, Longbottom.",
+  quoteUa:"Мені не подобається цей натяк, Лонгботоме.",
+  meaning:"An unpleasant hint or indirect suggestion about someone.",
+  ua:"натяк; інсинуація",
+  example:"I resent the insinuation that I wasn't telling the truth."
+ },
+ {
+  e:"pull yourself together",
+  t:"01:50:04",
+  quote:"For God's sake, pull yourself together. You're going into the Forest.",
+  quoteUa:"Заради Бога, візьми себе в руки. Ти йдеш до Лісу.",
+  meaning:"To calm down and control your emotions.",
+  ua:"візьми себе в руки",
+  example:"Pull yourself together. We still have work to do."
+ },
+ {
+  e:"have your wits about you",
+  t:"01:50:10",
+  quote:"Got to have your wits about you.",
+  quoteUa:"Потрібно бути напоготові (зберігати ясність розуму).",
+  meaning:"To stay alert and think clearly, especially in a difficult situation.",
+  ua:"бути напоготові; зберігати ясність розуму",
+  example:"You need to have your wits about you in this job."
+ },
+ {
+  e:"head someone off",
+  t:"02:14:45",
+  quote:"While everyone ran about, he went to the third floor to head me off.",
+  quoteUa:"Поки всі бігали туди-сюди, він пішов на третій поверх, щоб мене перехопити.",
+  meaning:"To intercept someone or prevent them from going somewhere.",
+  ua:"перехопити; перегородити шлях",
+  example:"Police tried to head off the suspect at the border."
+ },
+ {
+  e:"take into account",
+  t:"02:25:40",
+  quote:"However, recent events must be taken into account.",
+  quoteUa:"Однак нещодавні події необхідно взяти до уваги.",
+  meaning:"To consider or remember something when judging a situation.",
+  ua:"взяти до уваги; врахувати",
+  example:"We must take the weather into account when planning the trip."
+ },
+ {
+  e:"grave peril",
+  t:"02:25:56",
+  quote:"...for the cool use of intellect while others were in grave peril...",
+  quoteUa:"...за холоднокровне використання інтелекту, коли інші були у смертельній небезпеці...",
+  meaning:"Serious and immediate danger.",
+  ua:"серйозна небезпека; смертельна загроза",
+  example:"The hikers were in grave peril as the blizzard worsened."
+ },
+ {
+  e:"be in order",
+  t:"02:27:27",
+  quote:"I believe that a change of decoration is in order.",
+  quoteUa:"Гадаю, час змінити прикраси (зміна декору буде доречною).",
+  meaning:"To be suitable, appropriate, or necessary.",
+  ua:"бути доречним; бути на часі",
+  example:"After all your hard work, a celebration is in order."
+ }
+];
+
+let words = JSON.parse(localStorage.getItem("hp_words") || "[]");
+let completed = JSON.parse(localStorage.getItem("hp_done") || "[]");
+
+function esc(s){
+ return String(s||"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function save(){
+ localStorage.setItem("hp_words",JSON.stringify(words));
+ localStorage.setItem("hp_done",JSON.stringify(completed));
+ document.querySelectorAll("textarea,input").forEach(el=>{
+  if(el.id) localStorage.setItem("hp_"+el.id,el.value);
+ });
+ progress();
+}
+
+function restore(){
+ document.querySelectorAll("textarea,input").forEach(el=>{
+  if(el.id) el.value=localStorage.getItem("hp_"+el.id)||"";
+  el.addEventListener("input",save);
+ });
+}
+
+function tab(id,button){
+ document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+}
+
+function levelTab(level,button){
+ document.querySelectorAll(".vocab-level").forEach(s=>s.classList.remove("active"));
+ document.getElementById(level).classList.add("active");
+ document.querySelectorAll(".subnav button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+}
+
+function done(id){
+ if(!completed.includes(id)) completed.push(id);
+ save();
+ alert("Section completed!");
+}
+
+function progress(){
+ let n=completed.length;
+ document.getElementById("progressText").textContent=(n*50)+"%";
+ document.getElementById("progressCount").textContent=n+" of 2 sections completed";
+ document.getElementById("bar").style.width=(n*50)+"%";
+}
+
+function addWord(){
+ const word=document.getElementById("newWord").value.trim();
+ if(!word) return alert("Enter an expression first.");
+ words.push({
+  word,
+  time:document.getElementById("newTime").value,
+  guess:document.getElementById("newGuess").value,
+  meaning:"",
+  example:""
+ });
+ ["newWord","newTime","newGuess"].forEach(id=>document.getElementById(id).value="");
+ save(); renderSaved();
+}
+
+function renderList(list, containerId, prefix){
+ document.getElementById(containerId).innerHTML=list.map((p,i)=>`
+  <div class="phrase">
+   <div class="row">
+    <strong>${p.e}</strong>
+    <span class="tag">${p.level ? p.level + " · " : ""}${p.t}</span>
+   </div>
+   <p><i>"${p.quote}"</i></p>
+   <p class="quote-ua">"${p.quoteUa}"</p>
+   <p>${p.meaning}</p>
+   <p class="muted">Ukrainian: ${p.ua}</p>
+   <p class="muted">Example: ${p.example}</p>
+   <button onclick="addPreset('${prefix}',${i})">＋ Add to my vocabulary</button>
+  </div>
+ `).join("");
+}
+
+const allPhrases = [
+  ...beginnerPhrases.map(p => ({...p, level: "A1–A2"})),
+  ...intermediatePhrases.map(p => ({...p, level: "B1–B2"})),
+  ...advancedPhrases.map(p => ({...p, level: "C1–C2"}))
+].sort((a, b) => a.t.localeCompare(b.t));
+
+function addPreset(prefix, i){
+ let p;
+ if (prefix === 'all') p = allPhrases[i];
+ else if (prefix === 'beg') p = beginnerPhrases[i];
+ else if (prefix === 'int') p = intermediatePhrases[i];
+ else p = advancedPhrases[i];
+ if(words.some(w=>w.word===p.e)) return alert("Already in your vocabulary.");
+ words.push({word:p.e,time:p.t,guess:"",meaning:p.meaning,example:p.example});
+ save();renderSaved();
+ alert("Added to your vocabulary!");
+}
+
+function renderSaved(){
+ const el=document.getElementById("savedWords");
+ if(!words.length){el.innerHTML='<p class="muted">No saved expressions yet.</p>';return;}
+ el.innerHTML=words.map((w,i)=>`
+  <div class="phrase">
+   <div class="row"><strong>${esc(w.word)}</strong><span class="tag">${esc(w.time)}</span></div>
+   <p class="muted">Your guess: ${esc(w.guess)}</p>
+   <label>Meaning</label>
+   <input value="${esc(w.meaning)}" data-i="${i}" data-k="meaning">
+   <label>Your example sentence</label>
+   <textarea data-i="${i}" data-k="example">${esc(w.example)}</textarea>
+   <button onclick="removeWord(${i})">Remove</button>
+  </div>
+ `).join("");
+ el.querySelectorAll("input,textarea").forEach(field=>{
+  field.addEventListener("input",()=>{
+   words[Number(field.dataset.i)][field.dataset.k]=field.value;save();
+  });
+ });
+}
+
+function removeWord(i){words.splice(i,1);save();renderSaved();}
+
+function exportNotes(){
+ const data={
+  title:"Harry Potter Workbook (Watching & Vocabulary)",
+  vocabulary:words,
+  completedSections:completed,
+  answers:Object.fromEntries(
+   [...document.querySelectorAll("textarea,input")]
+    .filter(e=>e.id).map(e=>[e.id,e.value])
+  )
+ };
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="harry-potter-workbook-notes.json";a.click();
+ URL.revokeObjectURL(url);
+}
+
+renderList(allPhrases, "allList", "all");
+renderList(beginnerPhrases, "beginnerList", "beg");
+renderList(intermediatePhrases, "intermediateList", "int");
+renderList(advancedPhrases, "advancedList", "adv");
+restore();
+renderSaved();
+progress();
+</script>
+</body>
+</html>
